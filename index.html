@@ -837,30 +837,7 @@ $('orderForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTar
 $('menuToggle').addEventListener('click',()=>{const n=$('navLinks'),open=n.classList.toggle('open');$('menuToggle').setAttribute('aria-expanded',String(open))});$('navLinks').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{$('navLinks').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false')}));
 buildCountries();initCountryWordmarks();setProduct('jobless');setProductView('front');
 
-// Robust mobile interaction layer: use one delegated click path for Safari and desktop.
-// Avoid touchend + click double toggles (the old fallback could immediately close the menu).
-document.addEventListener('click', function(ev){
-  const el = ev.target instanceof Element ? ev.target : ev.target?.parentElement;
-  if(!el) return;
-  const menu = el.closest('#menuToggle');
-  const picker = el.closest('#countryPickerToggle');
-  const front = el.closest('#frontViewButton');
-  const reverse = el.closest('#reverseViewButton');
-  const productOption = el.closest('.product-option');
-  const countryOption = el.closest('.country-choice');
-  if(menu){ ev.preventDefault(); const n=$('navLinks'); const open=n.classList.toggle('open'); menu.setAttribute('aria-expanded',String(open)); return; }
-  if(picker){ ev.preventDefault(); setCountryPickerOpen($('countryPickerPanel').hidden); return; }
-  if(front){ ev.preventDefault(); setProductView('front'); return; }
-  if(reverse){ ev.preventDefault(); setProductView('reverse'); return; }
-  if(productOption){
-    ev.preventDefault(); const input=productOption.querySelector('.product-check');
-    if(input) setProduct(input.dataset.product); return;
-  }
-  if(countryOption){
-    ev.preventDefault(); const input=countryOption.querySelector('input');
-    if(input) setCountry(input.value); return;
-  }
-}, true);
+// Controls use their single, dedicated event handlers above.
 
 </script>
 
