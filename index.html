@@ -259,6 +259,31 @@ button,a,.product-option,.country-picker-toggle,.country-choice{ -webkit-tap-hig
 /* Premium full-wrap finish: a restrained ceramic glaze and curved ivory name ribbon. */
 .country-svg{filter:drop-shadow(0 5px 9px rgba(0,0,0,.13))}
 </style>
+
+<style id="proudly-mobile-touch-fix">
+/* Mobile interaction layer: ensure the three controls remain above visual/decorative layers. */
+@media (max-width: 720px) {
+  .topbar { position: sticky; z-index: 1000 !important; isolation: isolate; }
+  .topbar-inner { position: relative; z-index: 1001; }
+  #menuToggle { position: relative; z-index: 1003; pointer-events: auto !important; touch-action: manipulation; }
+  #navLinks { z-index: 1002; pointer-events: auto; }
+  #navLinks.open { display: flex !important; visibility: visible; opacity: 1; }
+  .visual-card, .control-card { position: relative; isolation: isolate; }
+  .view-labels { position: relative; z-index: 20; display: grid; pointer-events: auto; }
+  #frontViewButton, #reverseViewButton { position: relative; z-index: 21; min-height: 48px; pointer-events: auto !important; touch-action: manipulation; }
+  .country-picker { position: relative; z-index: 30; isolation: isolate; }
+  #countryPickerToggle { position: relative; z-index: 32; min-height: 48px; pointer-events: auto !important; touch-action: manipulation; }
+  #countryPickerPanel { position: relative; z-index: 31; pointer-events: auto; }
+  #countryPickerPanel[hidden] { display: none !important; }
+  #countryPickerPanel:not([hidden]) { display: block !important; visibility: visible; }
+  #countryList, .country-list { position: relative; z-index: 33; pointer-events: auto; -webkit-overflow-scrolling: touch; }
+  .country-choice { position: relative; z-index: 34; min-height: 48px; pointer-events: auto !important; touch-action: manipulation; }
+  .country-choice input { pointer-events: none; }
+  .visual-stage, .visual-stage > img, .country-wordmark-layer, .country-svg { pointer-events: none !important; }
+}
+button, a, label, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -823,6 +848,8 @@ function buildCountries(){
  renderCountryChoices();
  $('countryPickerToggle').addEventListener('click',()=>setCountryPickerOpen($('countryPickerPanel').hidden));
  $('countrySearch').addEventListener('input',e=>renderCountryChoices(e.target.value));
+ // Delegate taps from the full country row; this avoids relying on nested checkbox label hit-testing on iOS.
+ $('countryList').addEventListener('click',e=>{const row=e.target.closest('.country-choice');if(!row)return;const input=row.querySelector('input');if(!input)return;if(e.target!==input){input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}));}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('countryPickerPanel').hidden)setCountryPickerOpen(false)});
 }
 function unitPrice(){return quantity>=BULK_QTY?BULK_PRICE:PRICE}
@@ -892,39 +919,4 @@ buildCountries();initCountryWordmarks();setProduct('jobless');setProductView('fr
 .country-count{margin:8px 2px 0;color:var(--muted);font-size:10px;text-align:right}
 .country-empty{grid-column:1/-1;padding:18px 8px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:420px){.country-picker-toggle{padding:12px 11px;gap:8px}.country-picker-label{font-size:10px}.country-picker-current{font-size:11px}.country-picker-panel{padding:9px}.country-list{gap:6px!important;max-height:280px}.country-choice{min-height:48px!important;padding:6px 6px!important;gap:5px!important}.country-flag{font-size:14px!important}.country-title{font-size:9px!important}.country-demonym{font-size:7px!important}}
-</style>
-
-
-
-
-/* iOS Safari touch reliability: keep controls above decorative layers and make taps immediate. */
-button, a, label, input, select, textarea, .product-option, .country-choice, .country-picker-toggle, .view-labels button {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-button, .product-option, .country-choice, .country-picker-toggle, .view-labels button {
-  position: relative;
-  z-index: 2;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.country-picker-panel, .country-list, .country-choice, .view-labels { isolation: isolate; }
-.country-wordmark-layer, .country-svg { pointer-events: none !important; }
-@media (hover:none) {
-  .button:hover, .nav-cta:hover, .product-option:hover, .country-choice:hover, .country-picker-toggle:hover { transform:none; filter:none; }
-}
-
-<style>
-/* iOS Safari interaction hardening */
-html, body { -webkit-text-size-adjust:100%; }
-button, .product-option, .country-picker-toggle, .country-choice, .view-labels button { touch-action: manipulation; -webkit-appearance:none; }
-.topbar, .visual-card, .control-card, .country-picker { position:relative; }
-.mobile-menu-button, #countryPickerToggle, #frontViewButton, #reverseViewButton,
-.product-option, .country-choice { cursor:pointer; pointer-events:auto; }
-.visual-stage::before, .visual-stage::after, .country-wordmark-layer, .country-svg { pointer-events:none!important; }
-.country-picker-panel[hidden] { display:none!important; }
-@media (hover:none) and (pointer:coarse) {
-  .mobile-menu-button, #countryPickerToggle, #frontViewButton, #reverseViewButton { min-height:48px; }
-  .product-option, .country-choice { min-height:48px; }
-}
 </style>
